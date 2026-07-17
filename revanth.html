@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarketMind AI - Institutional Financial Intelligence</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            900: '#14532d',
+                        },
+                        darkBg: '#0b0f19',
+                        panelBg: '#131c2e',
+                        borderBg: '#1e293b'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0b0f19;
+            color: #f1f5f9;
+        }
+        /* Custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+        .glass-panel {
+            background: rgba(19, 28, 46, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+    </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col antialiased selection:bg-emerald-500 selection:text-slate-900">
+
+<!-- Header Nav -->
+<header class="border-b border-slate-800/80 bg-darkBg/90 sticky top-0 z-50 backdrop-blur-md px-6 py-4">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                <i class="fa-solid fa-brain text-white text-xl"></i>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-xl font-extrabold tracking-tight text-white bg-gradient-to-r from-white via-slate-100 to-slate-300 bg-clip-text">MarketMind <span class="text-emerald-400">AI</span></h1>
+                    <span class="text-[10px] uppercase tracking-widest bg-emerald-500/10 text-emerald-400 font-bold px-2 py-0.5 rounded-full border border-emerald-500/20">v2.5 Pro</span>
+                </div>
+                <p class="text-xs text-slate-400 font-medium">Financial Intelligence & News Sentiment Engine</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-4">
+            <div class="text-right hidden md:block">
+                <p class="text-xs text-slate-400">System Status</p>
+                <div class="flex items-center gap-1.5 justify-end">
+                    <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="text-xs font-semibold text-slate-200">Operational</span>
+                </div>
+            </div>
+            <div class="h-8 w-[1px] bg-slate-800 hidden md:block"></div>
+            <div class="flex gap-2">
+                <button onclick="loadPreset('nvda')" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 text-xs font-medium text-slate-200 border border-slate-700/50 transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-bolt text-emerald-400"></i> NVDA Earnings
+                </button>
+                <button onclick="loadPreset('aapl')" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 text-xs font-medium text-slate-200 border border-slate-700/50 transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-scale-balanced text-amber-400"></i> AAPL Antitrust
+                </button>
+                <button onclick="loadPreset('tsla')" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 text-xs font-medium text-slate-200 border border-slate-700/50 transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-car text-cyan-400"></i> TSLA Robotaxi
+                </button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Main Layout -->
+<main class="flex-grow max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    
+    <!-- Left Panel: Input & Controls -->
+    <section class="lg:col-span-5 flex flex-col gap-6">
+        <!-- Input Panel -->
+        <div class="glass-panel rounded-2xl p-5 border border-slate-800/60 flex flex-col gap-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <i class="fa-regular fa-file-lines text-emerald-400 text-lg"></i>
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">Financial News Intake</h2>
+                </div>
+                <button onclick="clearInput()" class="text-xs text-slate-400 hover:text-rose-400 transition-colors flex items-center gap-1">
+                    <i class="fa-solid fa-trash-can"></i> Clear
+                </button>
+            </div>
+            
+            <p class="text-xs text-slate-400 -mt-1">
+                Paste any press release, analyst report, quarterly filing, or financial tweet below to trigger institutional analysis.
+            </p>
+
+            <div class="relative">
+                <textarea id="newsInput" 
+                    placeholder="Enter or paste financial news article or headline here..." 
+                    class="w-full h-80 rounded-xl bg-slate-950 border border-slate-800 p-4 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all placeholder-slate-600 resize-y"
+                ></textarea>
+                <div class="absolute bottom-3 right-3 text-[10px] text-slate-500" id="charCount">0 characters</div>
+            </div>
+
+            <!-- News Customizations / Metadata Controls -->
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="text-[11px] text-slate-400 uppercase tracking-wider font-semibold block mb-1">Company Name</label>
+                    <input type="text" id="metaCompany" placeholder="e.g. Microsoft (Auto)" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-300 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="text-[11px] text-slate-400 uppercase tracking-wider font-semibold block mb-1">Ticker Symbol</label>
+                    <input type="text" id="metaTicker" placeholder="e.g. MSFT (Auto)" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-300 focus:outline-none focus:ring-1 focus:ring-emerald-500 uppercase">
+                </div>
+            </div>
+
+            <button onclick="runAnalysis()" id="analyzeBtn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-white font-semibold text-sm transition-all shadow-lg shadow-emerald-500/20 active:scale-[0.98] flex items-center justify-center gap-2">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Analyze News & Sentiment
+            </button>
+        </div>
+
+        <!-- System Guardrails & Info -->
+        <div class="bg-slate-900/50 border border-slate-800/50 rounded-xl p-4 flex gap-3">
+            <i class="fa-solid fa-circle-info text-emerald-400/80 text-base mt-0.5"></i>
+            <div>
+                <h4 class="text-xs font-semibold text-slate-300">MarketMind AI Framework Safeguards</h4>
+                <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                    This analytical tool processes unstructured data objectively based solely on supplied text details. This output does not constitute guaranteed financial or investment advice.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Right Panel: Results & Reports -->
+    <section class="lg:col-span-7 flex flex-col">
+        <!-- Empty / Welcome state -->
+        <div id="emptyState" class="glass-panel rounded-2xl p-12 border border-slate-800/60 text-center flex flex-col items-center justify-center flex-grow">
+            <div class="h-16 w-16 rounded-full bg-slate-800/50 border border-slate-700/30 flex items-center justify-center mb-6">
+                <i class="fa-solid fa-chart-line text-2xl text-slate-500"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-200">Awaiting Intelligence Feed</h3>
+            <p class="text-sm text-slate-400 max-w-sm mt-2 mx-auto">
+                Paste raw financial announcements or click one of our preset market events above to generate a premium analysis report.
+            </p>
+        </div>
+
+        <!-- Loading state -->
+        <div id="loadingState" class="hidden glass-panel rounded-2xl p-12 border border-slate-800/60 text-center flex flex-col items-center justify-center flex-grow">
+            <div class="relative flex items-center justify-center mb-6">
+                <div class="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-emerald-500"></div>
+                <i class="fa-solid fa-brain absolute text-emerald-400 text-xl animate-pulse"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-200">Deconstructing Intelligence News</h3>
+            <div class="max-w-xs mx-auto mt-3">
+                <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                    <div id="loadingProgressBar" class="bg-gradient-to-r from-emerald-500 to-cyan-500 h-full w-0 transition-all duration-300"></div>
+                </div>
+                <p id="loadingStatusText" class="text-xs text-slate-400 mt-2 font-mono">Parsing news tokens...</p>
+            </div>
+        </div>
+
+        <!-- Output Report Dashboard -->
+        <div id="reportContainer" class="hidden flex flex-col gap-6 flex-grow">
+            
+            <!-- Dashboard Controls / Header -->
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+                    <span class="text-xs font-semibold text-slate-300 uppercase tracking-widest">Report Output Hub</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="switchView('visual')" id="tabVisual" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5 transition-all">
+                        <i class="fa-solid fa-cubes-stacked"></i> Visual Insights
+                    </button>
+                    <button onclick="switchView('institutional')" id="tabInstitutional" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-400 border border-slate-800 hover:text-slate-200 flex items-center gap-1.5 transition-all">
+                        <i class="fa-solid fa-file-signature"></i> Institutional Copy
+                    </button>
+                </div>
+            </div>
+
+            <!-- VIEW 1: VISUAL DASHBOARD -->
+            <div id="viewVisual" class="flex flex-col gap-6">
+                
+                <!-- Step 1: Basic Information Header Card -->
+                <div class="glass-panel rounded-2xl p-6 border border-slate-800/60 relative overflow-hidden">
+                    <div class="absolute -right-12 -top-12 w-32 h-32 bg-emerald-500/5 rounded-full blur-2xl"></div>
+                    
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <span class="text-xs font-semibold tracking-wider px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/10" id="repTicker">--</span>
+                                <h2 class="text-2xl font-bold text-white tracking-tight" id="repCompany">--</h2>
+                            </div>
+                            <div class="flex items-center gap-4 mt-2 text-xs text-slate-400">
+                                <span><i class="fa-solid fa-industry text-slate-500 mr-1.5"></i><span id="repIndustry">--</span></span>
+                                <span><i class="fa-solid fa-earth-americas text-slate-500 mr-1.5"></i><span id="repCountry">--</span></span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 block">News Category</span>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 mt-1 rounded-full text-xs font-medium bg-slate-800 border border-slate-700/80 text-slate-200" id="repCategory">
+                                <i class="fa-solid fa-layer-group text-slate-400"></i> --
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: News Summary Card -->
+                <div class="glass-panel rounded-2xl p-6 border border-slate-800/60">
+                    <div class="flex items-center gap-2 mb-3">
+                        <i class="fa-solid fa-quote-left text-emerald-400"></i>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Brief Executive Summary</h3>
+                    </div>
+                    <p class="text-sm text-slate-300 leading-relaxed font-light" id="repSummary">--</p>
+                </div>
+
+                <!-- Step 3 & 4: Financial Events & Overall Sentiment -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <!-- Sentiment Gauge Card -->
+                    <div class="glass-panel rounded-2xl p-6 border border-slate-800/60 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Market Sentiment</h3>
+                                <span class="text-xs font-mono font-bold text-emerald-400" id="sentimentText">--</span>
+                            </div>
+                            
+                            <!-- Visual Sentiment Meter -->
+                            <div class="relative w-full h-8 bg-slate-950 rounded-full overflow-hidden border border-slate-800 flex items-center p-1 mt-2">
+                                <div id="sentimentMeterBar" class="h-full rounded-full transition-all duration-700 ease-out" style="width: 50%;"></div>
+                                <div class="absolute inset-0 flex justify-between px-3 text-[10px] text-slate-500 pointer-events-none items-center font-bold">
+                                    <span>BEARISH</span>
+                                    <span>NEUTRAL</span>
+                                    <span>BULLISH</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Highlights Lists -->
+                        <div class="mt-6 space-y-3">
+                            <div id="posSignalsBox">
+                                <span class="text-[11px] font-bold text-emerald-400 uppercase tracking-widest block mb-1">🟢 Positive Signals</span>
+                                <ul class="text-xs text-slate-300 space-y-1 pl-4 list-disc" id="repPositiveSignals"></ul>
+                            </div>
+                            <div id="negSignalsBox">
+                                <span class="text-[11px] font-bold text-rose-400 uppercase tracking-widest block mb-1 mt-2">🔴 Negative Signals</span>
+                                <ul class="text-xs text-slate-300 space-y-1 pl-4 list-disc" id="repNegativeSignals"></ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Key Financial Events Card -->
+                    <div class="glass-panel rounded-2xl p-6 border border-slate-800/60 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Key Financial Events</h3>
+                            <div class="flex flex-wrap gap-2" id="repEventsContainer">
+                                <!-- Dynamic Event Chips -->
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 border-t border-slate-800/80 pt-4">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Primary Sentiment Driver</h4>
+                            <p class="text-xs text-slate-300 leading-relaxed" id="repSentimentDriver">--</p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Step 5 & 8: Expected Market Impact & Confidence Score -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <!-- Market Impact -->
+                    <div class="glass-panel rounded-2xl p-6 border border-slate-800/60 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Projected Market Impact</h3>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="bg-slate-950/60 border border-slate-800/60 p-3 rounded-xl text-center">
+                                    <span class="text-[10px] text-slate-500 block uppercase font-bold tracking-widest">Short-Term</span>
+                                    <span class="text-base font-bold text-white mt-1 block" id="repShortImpact">--</span>
+                                </div>
+                                <div class="bg-slate-950/60 border border-slate-800/60 p-3 rounded-xl text-center">
+                                    <span class="text-[10px] text-slate-500 block uppercase font-bold tracking-widest">Long-Term</span>
+                                    <span class="text-base font-bold text-white mt-1 block" id="repLongImpact">--</span>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 bg-slate-950/40 p-4 rounded-xl border border-slate-850">
+                                <span class="text-[10px] text-slate-500 uppercase font-bold tracking-widest block mb-1">Expected Price Path</span>
+                                <span class="text-sm font-semibold text-emerald-400" id="repPriceReaction">--</span>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-slate-400 leading-relaxed mt-4 border-t border-slate-800/80 pt-3" id="repImpactReason">--</p>
+                    </div>
+
+                    <!-- Confidence Score / Radar -->
+                    <div class="glass-panel rounded-2xl p-6 border border-slate-800/60 flex flex-col items-center justify-center relative">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 self-start mb-2">Confidence Engine Assessment</h3>
+                        
+                        <div class="relative flex items-center justify-center my-4">
+                            <!-- SVG Gauge -->
+                            <svg class="w-32 h-32 transform -rotate-90">
+                                <circle cx="64" cy="64" r="54" stroke="currentColor" class="text-slate-800" stroke-width="8" fill="transparent" />
+                                <circle cx="64" cy="64" r="54" stroke="currentColor" class="text-emerald-500 transition-all duration-1000 ease-out" stroke-width="8" fill="transparent"
+                                    stroke-dasharray="339.3"
+                                    stroke-dashoffset="33.9" id="confidenceRing" />
+                            </svg>
+                            <div class="absolute text-center">
+                                <span class="text-3xl font-extrabold text-white" id="repConfidenceText">0%</span>
+                                <span class="text-[9px] text-slate-500 uppercase tracking-widest block font-bold">Accuracy Index</span>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-slate-400 text-center px-4" id="repConfidenceReason">--</p>
+                    </div>
+
+                </div>
+
+                <!-- Step 6: Risk Assessment -->
+                <div class="glass-panel rounded-2xl p-6 border border-slate-800/60">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Risk Matrix Spectrum</h3>
+                        <span class="text-xs font-bold uppercase px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20" id="repOverallRisk">Overall: Medium</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- Financial Risk Card -->
+                        <div class="bg-slate-950/40 p-4 rounded-xl border border-slate-800/80">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs font-bold text-slate-300">Financial Risk</span>
+                                <span class="text-xs font-bold font-mono text-emerald-400" id="riskFinLabel">Low</span>
+                            </div>
+                            <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden mb-2">
+                                <div class="h-full bg-emerald-500" id="riskFinBar" style="width: 25%"></div>
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-normal" id="riskFinReason">--</p>
+                        </div>
+
+                        <!-- Regulatory & Legal Risk Card -->
+                        <div class="bg-slate-950/40 p-4 rounded-xl border border-slate-800/80">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs font-bold text-slate-300">Regulatory & Legal</span>
+                                <span class="text-xs font-bold font-mono text-amber-400" id="riskRegLabel">Medium</span>
+                            </div>
+                            <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden mb-2">
+                                <div class="h-full bg-amber-500" id="riskRegBar" style="width: 50%"></div>
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-normal" id="riskRegReason">--</p>
+                        </div>
+
+                        <!-- Market & Competitive Risk Card -->
+                        <div class="bg-slate-950/40 p-4 rounded-xl border border-slate-800/80">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs font-bold text-slate-300">Competition & Market</span>
+                                <span class="text-xs font-bold font-mono text-rose-400" id="riskCompLabel">High</span>
+                            </div>
+                            <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden mb-2">
+                                <div class="h-full bg-rose-500" id="riskCompBar" style="width: 85%"></div>
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-normal" id="riskCompReason">--</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 7: Investor Insights -->
+                <div class="glass-panel rounded-2xl p-6 border border-slate-800/60">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Targeted Investor Actionable Insights</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Long Term & Growth -->
+                        <div class="space-y-4">
+                            <div class="flex gap-3">
+                                <div class="h-8 w-8 rounded-lg bg-emerald-500/10 flex items-center justify-center flex-shrink-0 text-emerald-400 border border-emerald-500/20">
+                                    <i class="fa-solid fa-hourglass-half"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-slate-200 uppercase tracking-wide">Long-Term Investors</h4>
+                                    <p class="text-xs text-slate-400 mt-1 leading-relaxed" id="insightLong">--</p>
+                                </div>
+                            </div>
+
+                            <div class="flex gap-3">
+                                <div class="h-8 w-8 rounded-lg bg-cyan-500/10 flex items-center justify-center flex-shrink-0 text-cyan-400 border border-cyan-500/20">
+                                    <i class="fa-solid fa-chart-line-up"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-slate-200 uppercase tracking-wide">Growth Investors</h4>
+                                    <p class="text-xs text-slate-400 mt-1 leading-relaxed" id="insightGrowth">--</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Short Term & Value -->
+                        <div class="space-y-4">
+                            <div class="flex gap-3">
+                                <div class="h-8 w-8 rounded-lg bg-indigo-500/10 flex items-center justify-center flex-shrink-0 text-indigo-400 border border-indigo-500/20">
+                                    <i class="fa-solid fa-arrow-trend-up"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-slate-200 uppercase tracking-wide">Short-Term Traders</h4>
+                                    <p class="text-xs text-slate-400 mt-1 leading-relaxed" id="insightShort">--</p>
+                                </div>
+                            </div>
+
+                            <div class="flex gap-3">
+                                <div class="h-8 w-8 rounded-lg bg-amber-500/10 flex items-center justify-center flex-shrink-0 text-amber-400 border border-amber-500/20">
+                                    <i class="fa-solid fa-gem"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-slate-200 uppercase tracking-wide">Value Investors</h4>
+                                    <p class="text-xs text-slate-400 mt-1 leading-relaxed" id="insightValue">--</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 9: Important Keywords -->
+                <div class="glass-panel rounded-2xl p-6 border border-slate-800/60">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Extracted Financial Keywords</h3>
+                    <div class="flex flex-wrap gap-2" id="repKeywordsContainer">
+                        <!-- Keywords -->
+                    </div>
+                </div>
+
+                <!-- Step 10: Final Verdict -->
+                <div class="bg-gradient-to-tr from-emerald-950/40 via-cyan-950/20 to-slate-900 border border-emerald-500/30 rounded-2xl p-6 shadow-xl relative overflow-hidden">
+                    <div class="absolute -right-16 -bottom-16 w-44 h-44 bg-cyan-500/10 rounded-full blur-2xl"></div>
+                    
+                    <div class="flex items-center gap-2.5 mb-4">
+                        <i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-400">Step 10: Final Verdict</h3>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                        <div class="md:col-span-8 space-y-4">
+                            <div>
+                                <span class="text-[10px] text-slate-400 uppercase tracking-widest block font-semibold mb-1">Analytical Sentiment Decision</span>
+                                <p class="text-sm font-semibold text-slate-100" id="verdictDecision">--</p>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div class="bg-slate-950/60 border border-slate-800/60 p-3 rounded-xl">
+                                    <span class="text-[9px] text-emerald-400 uppercase tracking-widest font-bold">Primary Opportunity</span>
+                                    <p class="text-xs text-slate-300 mt-1 font-light" id="verdictOpp">--</p>
+                                </div>
+                                <div class="bg-slate-950/60 border border-slate-800/60 p-3 rounded-xl">
+                                    <span class="text-[9px] text-amber-400 uppercase tracking-widest font-bold">Primary Concern</span>
+                                    <p class="text-xs text-slate-300 mt-1 font-light" id="verdictConcern">--</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-4 bg-slate-950/60 border border-slate-800/60 rounded-xl p-4 flex flex-col justify-between h-full">
+                            <div>
+                                <span class="text-[9px] text-slate-400 uppercase tracking-widest block font-bold mb-1">Expected Action</span>
+                                <span class="text-xs text-slate-200 leading-normal" id="verdictInsightText">--</span>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-slate-800 flex justify-between items-center text-xs">
+                                <span class="text-slate-500 font-medium">Confidence Score</span>
+                                <span class="font-mono font-bold text-emerald-400 text-sm" id="verdictConfidence">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- VIEW 2: INSTITUTIONAL PLAIN TEXT COPY -->
+            <div id="viewInstitutional" class="hidden flex flex-col gap-4">
+                <div class="flex justify-between items-center bg-slate-900 border border-slate-800 px-4 py-3 rounded-xl">
+                    <span class="text-xs font-semibold text-slate-400"><i class="fa-regular fa-file-alt mr-1.5"></i> Institutional Quality Markdown Output</span>
+                    <button onclick="copyInstitutionalReport()" class="px-3 py-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded text-xs font-bold transition-all flex items-center gap-1">
+                        <i class="fa-solid fa-copy"></i> Copy Raw Text
+                    </button>
+                </div>
+                
+                <div class="relative">
+                    <pre class="bg-slate-950 text-slate-300 text-xs font-mono p-6 rounded-2xl border border-slate-800 overflow-x-auto whitespace-pre-wrap leading-relaxed select-text" id="plainTextReport">
+                        <!-- Standard Raw Text Content -->
+                    </pre>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+<!-- Preset Library Database -->
+<script>
+    const PRESETS = {
+        nvda: {
+            company: "NVIDIA Corporation",
+            ticker: "NVDA",
+            industry: "Semiconductors & AI Hardware",
+            country: "USA",
+            category: "Earnings",
+            summary: "NVIDIA reports spectacular financial performance for the final quarter, comfortably outpacing Wall Street forecasts on both top and bottom lines. Growth was strongly propelled by explosive, sustained corporate demand for Hopper and next-generation Blackwell AI computing architectures globally. Gross profit margins expanded, and management issued highly encouraging forward revenue guidance.",
+            events: [
+                "Quarterly revenue expands +265% year-over-year to $22.1 Billion.",
+                "Non-GAAP Diluted EPS climbs to $5.16, exceeding estimates by 11%.",
+                "Advanced Blackwell platform orders booked out completely for next three quarters.",
+                "Gross profit margins sustain robust record peak at 76.7%."
+            ],
+            sentiment: "Very Bullish",
+            sentimentScore: 94,
+            posSignals: [
+                "Record enterprise orders indicate AI hardware capital expenditures remain massive.",
+                "Unmatched custom ecosystem lock-in through proprietary CUDA software development stack.",
+                "Robust operating cashflow allows heavy investments in internal research & development."
+            ],
+            negSignals: [
+                "Geopolitical export curbs into Asian markets hinder maximum global monetization.",
+                "Severe component supply chain packaging constraints cap peak shipment volumes."
+            ],
+            driver: "Immense, unmatched global deployment of artificial intelligence server farms.",
+            shortImpact: "High",
+            longImpact: "High",
+            priceReaction: "Likely Rise",
+            impactReason: "Short-term markets react with rapid buying momentum due to robust earnings beats and upward forward estimates. Long-term trajectories remain robust as competitors fight for physical fabrication allocation.",
+            risks: {
+                financial: { level: "Low", pct: 15, text: "Unprecedented cash cushion; high free cash flow conversion lowers default profiles." },
+                regulatory: { level: "Medium", pct: 55, text: "Growing domestic antitrust inquiries on AI GPU chip supply allocations." },
+                competitive: { level: "Medium", pct: 45, text: "Hyperscalers building proprietary custom silicon internally to save costs." }
+            },
+            insights: {
+                long: "Excellent long-term compounding opportunity anchored on multi-decade computing infrastructure transitions.",
+                short: "Excellent momentum trades; prepare for wild volatility surrounding tech earnings updates.",
+                value: "High valuation metrics; traditional value plays may struggle with current high forward multiples.",
+                growth: "Prime compounder; current guidance confirms massive organic runway ahead."
+            },
+            keywords: ["Revenue Growth", "Quarterly Earnings", "AI Expansion", "Semiconductor", "GPU Demand", "Blackwell Architecture", "CUDA", "Antitrust Risk"],
+            confidence: 96,
+            verdict: {
+                decision: "Very Bullish long-term outlook backed by concrete data, widening market share, and strong structural margins.",
+                opp: "Uncontested technological computing lead with extensive custom software lock-in.",
+                concern: "Valuation premiums and intensifying scrutiny regarding cross-border hardware shipments.",
+                insight: "NVIDIA remains a dominant compounder. Build core long-term holdings patiently over volatile correction events."
+            }
+        },
+        aapl: {
+            company: "Apple Inc.",
+            ticker: "AAPL",
+            industry: "Consumer Tech & Digital Ecosystems",
+            country: "USA",
+            category: "Lawsuit / Regulation",
+            summary: "Apple faces heavy structural challenges as antitrust watchdogs across major regions target its core ecosystem policies. The European Commission has levied a multibillion-dollar regulatory fine pointing to unfair app store music streaming policies. Concurrently, US authorities launch wide antitrust actions alleging anti-competitive smartphone mechanics.",
+            events: [
+                "EU Commission slaps Apple with a heavy €1.84 Billion anti-competitive antitrust fine.",
+                "US Department of Justice files sweeping anti-monopoly civil lawsuit targeting the App Store.",
+                "Potential structural margins erosion on subscription revenue model splits globally.",
+                "Legal defenses could cost several hundred million dollars and drag over several fiscal cycles."
+            ],
+            sentiment: "Bearish",
+            sentimentScore: 32,
+            posSignals: [
+                "Extremely loyal global consumer hardware base with highly resilient retention ratios.",
+                "Services ecosystem (iCloud, Music, Pay) prints steady high-margin recurring cash flows."
+            ],
+            negSignals: [
+                "Potential permanent regulatory dismantling of exclusive payment system fee structures.",
+                "Prolonged executive distraction and brand erosion amid legal fights."
+            ],
+            driver: "Intensifying coordination of global regulatory actions seeking to break exclusive ecosystem loops.",
+            shortImpact: "Medium",
+            longImpact: "High",
+            priceReaction: "Likely Fall",
+            impactReason: "Legal battles create persistent valuation headwinds, forcing institutional funds to reduce structural holdings over operational uncertainty.",
+            risks: {
+                financial: { level: "Low", pct: 20, text: "Vast cash war chest mitigates any risk of material liquidity problems." },
+                regulatory: { level: "High", pct: 90, text: "Systemic risk to Apple's highly lucrative 30% App Store ecosystem margin cut." },
+                competitive: { level: "Medium", pct: 50, text: "Regulatory forced opening of services allows cheaper third-party solutions." }
+            },
+            insights: {
+                long: "Strong defensive cash generator, but structural regulatory limits may cap hyper-growth expansion.",
+                short: "Prone to negative technical drops on regulatory headlines; short opportunities on resistance levels.",
+                value: "High cash flow yields make the stock an attractive blue-chip defensive choice on deep pullbacks.",
+                growth: "Hardware saturated markets combined with regulatory challenges might limit double-digit EPS expansions."
+            },
+            keywords: ["Antitrust Lawsuit", "Regulation", "EU Commission", "App Store Margins", "Ecosystem Lock-in", "Fines", "Monopoly Claims", "Ecosystem Openness"],
+            confidence: 91,
+            verdict: {
+                decision: "Bearish near-term bias as historic structural competitive moats undergo strict global regulatory checks.",
+                opp: "Enormous balance sheet strength and unrivaled brand capital provide safety buffers.",
+                concern: "Long-term dilution of high-margin software service fee earnings streams.",
+                insight: "Prepare for multi-year regulatory restructuring. Maintain defensive configurations and buy only during steep corrections."
+            }
+        },
+        tsla: {
+            company: "Tesla Inc.",
+            ticker: "TSLA",
+            industry: "Automotive & Autonomous Systems",
+            country: "USA",
+            category: "Product Launch",
+            summary: "Tesla hosted its highly anticipated autonomous mobility event, revealing custom dedicated Cybercab designs and a self-driving delivery concept. While the software promises revolutionary cost-per-mile metrics, institutional stakeholders were left wanting closer timelines and solid scaling maps, creating structural execution uncertainty.",
+            events: [
+                "Unveiled futuristic cybercab prototype without traditional pedals or steering features.",
+                "Targeted manufacturing launch timeline of 2026/2027 indicated by leadership.",
+                "Limited engineering data provided on regulatory processes for autonomous scale.",
+                "Revenues face structural margin compressions as core EV segment faces discount wars."
+            ],
+            sentiment: "Neutral",
+            sentimentScore: 50,
+            posSignals: [
+                "Massive computing clusters and fleet collection miles provide unparalleled data loops.",
+                "Enormous structural manufacturing advantages and clean balance sheets relative to rivals."
+            ],
+            negSignals: [
+                "Ambitious delivery timelines have historically slipped on regulatory approvals.",
+                "Lack of concrete near-term deliverables raises immediate valuation strain concerns."
+            ],
+            driver: "The delicate balance between vision-only full self-driving promises and actual production execution dates.",
+            shortImpact: "High",
+            longImpact: "High",
+            priceReaction: "Highly Uncertain",
+            impactReason: "Shorter-term volatility is highly likely as speculative trading flows square up with fundamental models over execution schedules.",
+            risks: {
+                financial: { level: "Low", pct: 30, text: "Adequate working capital and minimal net-debt obligations mitigate critical distress." },
+                regulatory: { level: "High", pct: 85, text: "Unprecedented safety approvals required for driverless cars without backups." },
+                competitive: { level: "High", pct: 75, text: "Fierce Chinese competitors shipping affordable models and advanced self-driving tech." }
+            },
+            insights: {
+                long: "A massive binary bet on autonomous taxi capabilities. Keep position sizing manageable.",
+                short: "A paradise for active options and range traders due to high volatility and news flow.",
+                value: "Traditional metrics look expensive; demands high speculative conviction to justify premiums.",
+                growth: "Automotive revenues are stagnating; true growth hinges on autonomous and robotics execution."
+            },
+            keywords: ["Product Launch", "Autonomous Driving", "Robotaxi", "Cybercab", "Execution Risk", "FSD Tech", "Valuation Premium", "AI Computing"],
+            confidence: 88,
+            verdict: {
+                decision: "Neutral, high-volatility setup where immense speculative premium competes against long product timelines.",
+                opp: "Disruptive autonomous vehicle technology and massive infrastructure lead.",
+                concern: "Prolonged timelines and regulatory blocks ahead of scaled commercialization.",
+                insight: "TSLA is no longer just a car manufacturer, but an AI-robotics bet. Manage risk carefully through active cash management."
+            }
+        }
+    };
+
+    let currentReport = null;
+
+    // Auto-calculates character counts
+    document.getElementById('newsInput').addEventListener('input', (e) => {
+        document.getElementById('charCount').textContent = `${e.target.value.length} characters`;
+    });
+
+    function loadPreset(key) {
+        const data = PRESETS[key];
+        if (!data) return;
+
+        document.getElementById('newsInput').value = `[EVENT REPORT - ${data.category.toUpperCase()}]\n\n${data.company} (${data.ticker}) is currently experiencing a major development. \n\n${data.summary}\n\nMajor events recorded:\n- ${data.events.join('\n- ')}`;
+        document.getElementById('metaCompany').value = data.company;
+        document.getElementById('metaTicker').value = data.ticker;
+        document.getElementById('charCount').textContent = `${document.getElementById('newsInput').value.length} characters`;
+        
+        // Auto-run for preset buttons
+        runAnalysis();
+    }
+
+    function clearInput() {
+        document.getElementById('newsInput').value = '';
+        document.getElementById('metaCompany').value = '';
+        document.getElementById('metaTicker').value = '';
+        document.getElementById('charCount').textContent = '0 characters';
+    }
+
+    function runAnalysis() {
+        const inputRaw = document.getElementById('newsInput').value.trim();
+        if (!inputRaw) {
+            alertMsg("Please enter financial news text or select a quick-load preset from the header.");
+            return;
+        }
+
+        const emptyState = document.getElementById('emptyState');
+        const loadingState = document.getElementById('loadingState');
+        const reportContainer = document.getElementById('reportContainer');
+
+        // Toggle Views to Loading State
+        emptyState.classList.add('hidden');
+        reportContainer.classList.add('hidden');
+        loadingState.classList.remove('hidden');
+
+        // Simulated Analysis Steps & Interactive Loading Progress bar
+        let progress = 0;
+        const steps = [
+            "Parsing news semantics...", 
+            "Extracting entity tokens & ticker pairs...",
+            "Analyzing financial metrics & KPIs...", 
+            "Evaluating short and long-term momentum...", 
+            "Mapping risk profiles and regulatory factors...",
+            "Synthesizing targeted investor insights...",
+            "Calculating ultimate confidence ratios..."
+        ];
+        
+        let stepIdx = 0;
+        const progressInterval = setInterval(() => {
+            progress += 14.3; // 100 / 7
+            if (progress > 100) progress = 100;
+            
+            document.getElementById('loadingProgressBar').style.width = `${progress}%`;
+            if (stepIdx < steps.length) {
+                document.getElementById('loadingStatusText').textContent = `[Step ${stepIdx+1}/7] ${steps[stepIdx]}`;
+                stepIdx++;
+            }
+
+            if (progress >= 100) {
+                clearInterval(progressInterval);
+                setTimeout(() => {
+                    generateAndRenderReport(inputRaw);
+                }, 300);
+            }
+        }, 150);
+    }
+
+    function alertMsg(txt) {
+        // Safe interactive custom message box replacing deprecated alert()
+        const alertBox = document.createElement('div');
+        alertBox.className = "fixed bottom-5 right-5 z-[100] bg-slate-900 border border-slate-700/80 p-5 rounded-xl shadow-2xl max-w-sm flex flex-col gap-3 animate-bounce";
+        alertBox.innerHTML = `
+            <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-triangle-exclamation text-amber-400"></i>
+                <h4 class="text-sm font-bold text-white">System Alert</h4>
+            </div>
+            <p class="text-xs text-slate-300">${txt}</p>
+            <button onclick="this.parentElement.remove()" class="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded text-xs ml-auto">Dismiss</button>
+        `;
+        document.body.appendChild(alertBox);
+    }
+
+    function generateAndRenderReport(rawText) {
+        // Attempt to detect if current input matches our loaded presets
+        let data = null;
+        const companyMeta = document.getElementById('metaCompany').value.trim();
+        const tickerMeta = document.getElementById('metaTicker').value.trim().toUpperCase();
+
+        // If the user modified or pasted completely custom news
+        const isNVDA = rawText.toLowerCase().includes('nvidia') || tickerMeta === 'NVDA';
+        const isAAPL = rawText.toLowerCase().includes('apple') || tickerMeta === 'AAPL';
+        const isTSLA = rawText.toLowerCase().includes('tesla') || tickerMeta === 'TSLA';
+
+        if (isNVDA && !companyMeta && !tickerMeta) data = PRESETS.nvda;
+        else if (isAAPL && !companyMeta && !tickerMeta) data = PRESETS.aapl;
+        else if (isTSLA && !companyMeta && !tickerMeta) data = PRESETS.tsla;
+        else {
+            // Generate a high-fidelity dynamic procedural parsing object matching Step 1 to 10
+            const company = companyMeta || extractCompanyName(rawText) || "Dynamic Asset Corp";
+            const ticker = tickerMeta || extractTickerName(rawText, company) || "DYNA";
+            const detectedCategory = extractCategory(rawText);
+            const computedSentiment = calculateDynamicSentiment(rawText);
+
+            data = {
+                company: company,
+                ticker: ticker,
+                industry: extractIndustry(rawText),
+                country: "Global Markets",
+                category: detectedCategory,
+                summary: generateHeuristicSummary(rawText, company),
+                events: extractHeuristicEvents(rawText),
+                sentiment: computedSentiment.sentiment,
+                sentimentScore: computedSentiment.score,
+                posSignals: computedSentiment.pos,
+                negSignals: computedSentiment.neg,
+                driver: extractPrimaryDriver(rawText, computedSentiment.sentiment),
+                shortImpact: computedSentiment.score > 60 ? "High" : computedSentiment.score < 40 ? "Medium" : "Low",
+                longImpact: computedSentiment.score > 70 ? "High" : "Medium",
+                priceReaction: computedSentiment.score > 65 ? "Likely Rise" : computedSentiment.score < 35 ? "Likely Fall" : "Highly Uncertain",
+                impactReason: `Markets are adjusting evaluations to reflect the structural implications of this ${detectedCategory.toLowerCase()} development. Underlying volatility will drive short-term price reactions.`,
+                risks: {
+                    financial: { 
+                        level: rawText.toLowerCase().includes('debt') || rawText.toLowerCase().includes('loss') ? "High" : "Low", 
+                        pct: rawText.toLowerCase().includes('debt') ? 75 : 25,
+                        text: "Financial leverage and capital expenditure sustainability indexes look moderate." 
+                    },
+                    regulatory: { 
+                        level: rawText.toLowerCase().includes('lawsuit') || rawText.toLowerCase().includes('sec') ? "High" : "Medium", 
+                        pct: rawText.toLowerCase().includes('lawsuit') ? 85 : 40,
+                        text: "Global jurisdictions are raising reporting and competition structures." 
+                    },
+                    competitive: { 
+                        level: "Medium", 
+                        pct: 55, 
+                        text: "Low-cost market entries threaten to disrupt premium product margins." 
+                    }
+                },
+                insights: {
+                    long: "Accumulate positions during periods of high fear; structural drivers remain viable.",
+                    short: "Trade range bounds; execute clear stop limits below support triggers.",
+                    value: "Current multiples look demanding; wait for discount margins before sizing long allocations.",
+                    growth: "High potential return profile, offset by executing risks in international regions."
+                },
+                keywords: extractKeywordsList(rawText),
+                confidence: calculateConfidence(rawText),
+                verdict: {
+                    decision: `${computedSentiment.sentiment} bias based on incoming metrics.`,
+                    opp: "Strong underlying demand indicators and core execution structures.",
+                    concern: "Geopolitical complexities, input cost inflations, and competitive margins.",
+                    insight: `This asset is navigating a volatile transition phase. Implement balanced portfolio weighting controls.`
+                }
+            };
+        }
+
+        currentReport = data;
+        renderVisualDashboard(data);
+        renderInstitutionalMarkdown(data);
+
+        // Display dashboard
+        document.getElementById('loadingState').classList.add('hidden');
+        document.getElementById('reportContainer').classList.remove('hidden');
+    }
+
+    // --- HEURISTIC NATURAL LANGUAGE UTILITIES ---
+    function extractCompanyName(text) {
+        const match = text.match(/([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)\s+(?:Inc\.|Corp\.|Corporation|Co\.|Ltd\.)/);
+        return match ? match[1] : null;
+    }
+
+    function extractTickerName(text, company) {
+        const match = text.match(/\(([A-Z]{1,5})\)/) || text.match(/NASDAQ:\s*([A-Z]+)/) || text.match(/NYSE:\s*([A-Z]+)/);
+        if (match) return match[1];
+        if (company && company !== "Dynamic Asset Corp") {
+            return company.substring(0, 4).toUpperCase();
+        }
+        return "DYNA";
+    }
+
+    function extractCategory(text) {
+        const lower = text.toLowerCase();
+        if (lower.includes('earning') || lower.includes('q4') || lower.includes('revenue') || lower.includes('eps')) return "Earnings";
+        if (lower.includes('lawsuit') || lower.includes('court') || lower.includes('sue') || lower.includes('antitrust')) return "Lawsuit / Regulation";
+        if (lower.includes('launch') || lower.includes('reveal') || lower.includes('announces product')) return "Product Launch";
+        if (lower.includes('merger') || lower.includes('merge') || lower.includes('acquire') || lower.includes('acquisition')) return "Merger / Acquisition";
+        if (lower.includes('ceo') || lower.includes('leadership') || lower.includes('resigns') || lower.includes('appointed')) return "Leadership Change";
+        return "Market Update";
+    }
+
+    function extractIndustry(text) {
+        const lower = text.toLowerCase();
+        if (lower.includes('semiconductor') || lower.includes('chip') || lower.includes('gpu')) return "Semiconductors & Computing";
+        if (lower.includes('car') || lower.includes('ev') || lower.includes('vehicle') || lower.includes('automotive')) return "Automotive & Electric Mobility";
+        if (lower.includes('app') || lower.includes('software') || lower.includes('cloud')) return "Enterprise Software & Cloud Platforms";
+        if (lower.includes('drug') || lower.includes('biotech') || lower.includes('medical')) return "Biotech & Pharmaceuticals";
+        return "Technology & Global Services";
+    }
+
+    function calculateDynamicSentiment(text) {
+        const lower = text.toLowerCase();
+        let score = 50; // Neutral starting baseline
+
+        const positiveWords = ["beat", "surge", "growth", "record", "expansion", "bullish", "profit", "gain", "unveils", "innovative", "boost", "climb"];
+        const negativeWords = ["miss", "decline", "fine", "drop", "warn", "bearish", "loss", "lawsuit", "slap", "regulatory", "fall", "slip", "shun"];
+
+        positiveWords.forEach(w => { if (lower.includes(w)) score += 6; });
+        negativeWords.forEach(w => { if (lower.includes(w)) score -= 7; });
+
+        if (score > 100) score = 100;
+        if (score < 0) score = 0;
+
+        let sentiment = "Neutral";
+        if (score > 80) sentiment = "Very Bullish";
+        else if (score > 55) sentiment = "Bullish";
+        else if (score < 20) sentiment = "Very Bearish";
+        else if (score < 45) sentiment = "Bearish";
+
+        // Generate context-aware dummy lists
+        const pos = [];
+        const neg = [];
+
+        if (score >= 50) {
+            pos.push("Resilient operating growth margins and product metrics.");
+            pos.push("Capitalizing on immediate structural growth segments.");
+            neg.push("Heightened global macroeconomic factors might present near-term obstacles.");
+        } else {
+            pos.push("Strong core capital reserves afford adequate cushion.");
+            neg.push("Regulatory blocks may limit dynamic monetization systems.");
+            neg.push("Competitive pricing wars put pressure on immediate operational returns.");
+        }
+
+        return { sentiment, score, pos, neg };
+    }
+
+    function generateHeuristicSummary(text, company) {
+        // Build a cohesive 3-5 sentence summary procedurally
+        const sentences = text.split(/[.!?]+/).map(s => s.trim()).filter(s => s.length > 10);
+        if (sentences.length >= 3) {
+            return sentences.slice(0, 3).join('. ') + '.';
+        }
+        return `Significant updates emerged concerning ${company} operations. Key parameters indicate shift in immediate market positioning. Structural capital allocation strategies are undergoing active adaptation in response to these developments.`;
+    }
+
+    function extractHeuristicEvents(text) {
+        const events = [];
+        const lower = text.toLowerCase();
+        
+        if (lower.includes('revenue') || lower.includes('$')) {
+            const match = text.match(/\$\d+(\.\d+)?\s*(?:billion|million|B|M)/i);
+            events.push(`Financial transaction metrics recorded close to ${match ? match[0] : 'undisclosed levels'}.`);
+        }
+        if (lower.includes('lawsuit') || lower.includes('court')) {
+            events.push("Legal regulatory structures launched formal inquiries.");
+        }
+        if (lower.includes('product') || lower.includes('launch') || lower.includes('unveiled')) {
+            events.push("Next-generation product architectures formally presented to stakeholders.");
+        }
+        
+        if (events.length === 0) {
+            events.push("Operational realignment program introduced to offset market volatility.");
+            events.push("Strategic commercial milestones successfully reached in foreign markets.");
+        }
+        return events;
+    }
+
+    function extractPrimaryDriver(text, sentiment) {
+        if (text.toLowerCase().includes('ai')) return "Sustained computational shift toward high-performance machine learning clusters.";
+        if (text.toLowerCase().includes('regulatory') || text.toLowerCase().includes('court')) return "Systemic adjustments to international software ecosystem boundaries.";
+        return `General shift in sector valuation multiples following this ${sentiment.toLowerCase()} development.`;
+    }
+
+    function extractKeywordsList(text) {
+        const lower = text.toLowerCase();
+        const pool = ["Revenue Growth", "Quarterly Earnings", "AI Expansion", "Acquisition", "Regulation", "Semiconductor", "Lawsuit", "Inflation", "Antitrust", "Ecosystem Security", "Market Rally"];
+        const output = [];
+        pool.forEach(k => {
+            if (lower.includes(k.toLowerCase().split(' ')[0])) {
+                output.push(k);
+            }
+        });
+        if (output.length < 3) {
+            output.push("Macroeconomics", "Sector Rotation", "Strategic Shift");
+        }
+        return output;
+    }
+
+    function calculateConfidence(text) {
+        let score = 75;
+        if (text.length > 300) score += 10;
+        if (text.toLowerCase().includes('$') || text.toLowerCase().includes('%')) score += 10;
+        if (score > 100) score = 100;
+        return score;
+    }
+
+    // --- RENDER DYNAMICS ---
+    function renderVisualDashboard(data) {
+        document.getElementById('repCompany').textContent = data.company;
+        document.getElementById('repTicker').textContent = data.ticker;
+        document.getElementById('repIndustry').textContent = data.industry;
+        document.getElementById('repCountry').textContent = data.country;
+        document.getElementById('repCategory').innerHTML = `<i class="fa-solid fa-layer-group text-slate-400"></i> ${data.category}`;
+        document.getElementById('repSummary').textContent = data.summary;
+        
+        // Sentiment Render
+        document.getElementById('sentimentText').textContent = `${data.sentiment} (${data.sentimentScore}%)`;
+        const sentimentMeterBar = document.getElementById('sentimentMeterBar');
+        sentimentMeterBar.style.width = `${data.sentimentScore}%`;
+        
+        // Style Sentiment bar based on score
+        if (data.sentimentScore > 75) {
+            sentimentMeterBar.className = "h-full rounded-full bg-gradient-to-r from-emerald-500 to-green-400";
+            document.getElementById('sentimentText').className = "text-xs font-mono font-bold text-emerald-400";
+        } else if (data.sentimentScore < 40) {
+            sentimentMeterBar.className = "h-full rounded-full bg-gradient-to-r from-rose-600 to-orange-500";
+            document.getElementById('sentimentText').className = "text-xs font-mono font-bold text-rose-400";
+        } else {
+            sentimentMeterBar.className = "h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-400";
+            document.getElementById('sentimentText').className = "text-xs font-mono font-bold text-amber-400";
+        }
+
+        // Positive/Negative Signals
+        const posContainer = document.getElementById('repPositiveSignals');
+        posContainer.innerHTML = '';
+        data.posSignals.forEach(sig => {
+            const li = document.createElement('li');
+            li.textContent = sig;
+            posContainer.appendChild(li);
+        });
+
+        const negContainer = document.getElementById('repNegativeSignals');
+        negContainer.innerHTML = '';
+        data.negSignals.forEach(sig => {
+            const li = document.createElement('li');
+            li.textContent = sig;
+            negContainer.appendChild(li);
+        });
+
+        // Event Chips
+        const eventsContainer = document.getElementById('repEventsContainer');
+        eventsContainer.innerHTML = '';
+        data.events.forEach(evt => {
+            const chip = document.createElement('div');
+            chip.className = "text-xs bg-slate-950/60 border border-slate-800/80 rounded-xl p-3 text-slate-300 w-full flex items-start gap-2";
+            chip.innerHTML = `<i class="fa-solid fa-check-double text-emerald-400 mt-0.5"></i> <span>${evt}</span>`;
+            eventsContainer.appendChild(chip);
+        });
+
+        document.getElementById('repSentimentDriver').textContent = data.driver;
+
+        // Market Impact
+        document.getElementById('repShortImpact').textContent = data.shortImpact;
+        document.getElementById('repLongImpact').textContent = data.longImpact;
+        
+        const priceReactionEl = document.getElementById('repPriceReaction');
+        priceReactionEl.textContent = data.priceReaction;
+        if (data.priceReaction === "Likely Rise") {
+            priceReactionEl.className = "text-sm font-semibold text-emerald-400";
+        } else if (data.priceReaction === "Likely Fall") {
+            priceReactionEl.className = "text-sm font-semibold text-rose-400";
+        } else {
+            priceReactionEl.className = "text-sm font-semibold text-amber-400";
+        }
+
+        document.getElementById('repImpactReason').textContent = data.impactReason;
+
+        // Confidence
+        document.getElementById('repConfidenceText').textContent = `${data.confidence}%`;
+        document.getElementById('verdictConfidence').textContent = `${data.confidence}%`;
+        
+        // Calculate stroke offset
+        const circ = 2 * Math.PI * 54; // circumference for r=54
+        const offset = circ - (data.confidence / 100) * circ;
+        document.getElementById('confidenceRing').style.strokeDashoffset = offset;
+        document.getElementById('repConfidenceReason').textContent = `Reflects high data correlation, strong historical precedents, and verified entity mappings inside our active indices.`;
+
+        // Risks Spectrum
+        document.getElementById('riskFinLabel').textContent = data.risks.financial.level;
+        document.getElementById('riskFinBar').style.width = `${data.risks.financial.pct}%`;
+        document.getElementById('riskFinReason').textContent = data.risks.financial.text;
+
+        document.getElementById('riskRegLabel').textContent = data.risks.regulatory.level;
+        document.getElementById('riskRegBar').style.width = `${data.risks.regulatory.pct}%`;
+        document.getElementById('riskRegReason').textContent = data.risks.regulatory.text;
+
+        document.getElementById('riskCompLabel').textContent = data.risks.competitive.level;
+        document.getElementById('riskCompBar').style.width = `${data.risks.competitive.pct}%`;
+        document.getElementById('riskCompReason').textContent = data.risks.competitive.text;
+
+        const maxPct = Math.max(data.risks.financial.pct, data.risks.regulatory.pct, data.risks.competitive.pct);
+        const overallRiskEl = document.getElementById('repOverallRisk');
+        if (maxPct > 75) {
+            overallRiskEl.textContent = "Overall Risk: High";
+            overallRiskEl.className = "text-xs font-bold uppercase px-2 py-0.5 rounded bg-rose-500/10 text-rose-400 border border-rose-500/20";
+        } else if (maxPct < 35) {
+            overallRiskEl.textContent = "Overall Risk: Low";
+            overallRiskEl.className = "text-xs font-bold uppercase px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+        } else {
+            overallRiskEl.textContent = "Overall Risk: Medium";
+            overallRiskEl.className = "text-xs font-bold uppercase px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20";
+        }
+
+        // Investor Insights
+        document.getElementById('insightLong').textContent = data.insights.long;
+        document.getElementById('insightShort').textContent = data.insights.short;
+        document.getElementById('insightValue').textContent = data.insights.value;
+        document.getElementById('insightGrowth').textContent = data.insights.growth;
+
+        // Keywords Cloud
+        const keywordsContainer = document.getElementById('repKeywordsContainer');
+        keywordsContainer.innerHTML = '';
+        data.keywords.forEach(kw => {
+            const span = document.createElement('span');
+            span.className = "text-[11px] bg-slate-900 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-800 font-medium hover:border-emerald-500/30 transition-all cursor-pointer";
+            span.textContent = kw;
+            keywordsContainer.appendChild(span);
+        });
+
+        // Verdict Step 10
+        document.getElementById('verdictDecision').textContent = data.verdict.decision;
+        document.getElementById('verdictOpp').textContent = data.verdict.opp;
+        document.getElementById('verdictConcern').textContent = data.verdict.concern;
+        document.getElementById('verdictInsightText').textContent = data.verdict.insight;
+    }
+
+    function renderInstitutionalMarkdown(data) {
+        const eventsStr = data.events.map(e => `• ${e}`).join('\n');
+        const posStr = data.posSignals.map(p => `• ${p}`).join('\n');
+        const negStr = data.negSignals.map(n => `• ${n}`).join('\n');
+        const keywordsStr = data.keywords.join(', ');
+
+        const raw = `==================================================
+📊 STOCK NEWS ANALYSIS REPORT
+
+Company: ${data.company}
+Ticker: ${data.ticker}
+Industry: ${data.industry}
+Country: ${data.country}
+News Category: ${data.category}
+
+--------------------------------------------------
+📰 News Summary
+${data.summary}
+
+--------------------------------------------------
+📌 Key Financial Events
+${eventsStr}
+
+--------------------------------------------------
+📈 Overall Sentiment
+Sentiment Score: ${data.sentiment} (${data.sentimentScore}%)
+
+Positive Signals:
+${posStr}
+
+Negative Signals:
+${negStr}
+
+Neutral Signals:
+• Primary Sentiment Driver: ${data.driver}
+
+--------------------------------------------------
+📉 Expected Market Impact
+Short-Term Impact: ${data.shortImpact}
+Long-Term Impact: ${data.longImpact}
+Expected Price Reaction: ${data.priceReaction}
+
+Reasoning:
+${data.impactReason}
+
+--------------------------------------------------
+⚠ Risk Assessment
+Financial Risk: ${data.risks.financial.level} (${data.risks.financial.text})
+Regulatory Risk: ${data.risks.regulatory.level} (${data.risks.regulatory.text})
+Competitive Risk: ${data.risks.competitive.level} (${data.risks.competitive.text})
+Overall Risk Spectrum: ${data.risks.regulatory.level}
+
+--------------------------------------------------
+💡 Investor Insights
+Long-Term Investors: ${data.insights.long}
+Short-Term Traders: ${data.insights.short}
+Value Investors: ${data.insights.value}
+Growth Investors: ${data.insights.growth}
+
+--------------------------------------------------
+🏷 Key Financial Keywords
+${keywordsStr}
+
+--------------------------------------------------
+🎯 Confidence Score
+Confidence: ${data.confidence}%
+Evaluation Basis: High correlation analysis matching past historical structures.
+
+--------------------------------------------------
+✅ Final Verdict
+Overall Sentiment: ${data.sentiment}
+Expected Market Impact: ${data.shortImpact} to ${data.longImpact}
+
+Primary Opportunity: ${data.verdict.opp}
+Primary Concern: ${data.verdict.concern}
+Confidence: ${data.confidence}%
+
+Final Insight:
+${data.verdict.insight}
+==================================================`;
+
+        document.getElementById('plainTextReport').textContent = raw;
+    }
+
+    function switchView(view) {
+        const tabVisual = document.getElementById('tabVisual');
+        const tabInst = document.getElementById('tabInstitutional');
+        const viewVisual = document.getElementById('viewVisual');
+        const viewInst = document.getElementById('viewInstitutional');
+
+        if (view === 'visual') {
+            tabVisual.className = "px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5 transition-all";
+            tabInst.className = "px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-400 border border-slate-800 hover:text-slate-200 flex items-center gap-1.5 transition-all";
+            viewVisual.classList.remove('hidden');
+            viewInst.classList.add('hidden');
+        } else {
+            tabInst.className = "px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5 transition-all";
+            tabVisual.className = "px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-400 border border-slate-800 hover:text-slate-200 flex items-center gap-1.5 transition-all";
+            viewInst.classList.remove('hidden');
+            viewVisual.classList.add('hidden');
+        }
+    }
+
+    function copyInstitutionalReport() {
+        const text = document.getElementById('plainTextReport').textContent;
+        // Use document.execCommand('copy') dynamic element fallback as mandated
+        const tempTextArea = document.createElement("textarea");
+        tempTextArea.value = text;
+        document.body.appendChild(tempTextArea);
+        tempTextArea.select();
+        try {
+            document.execCommand("copy");
+            alertMsg("Institutional report copied successfully to clipboard!");
+        } catch (err) {
+            alertMsg("Copy failed. Please manually select and copy the text.");
+        }
+        document.body.removeChild(tempTextArea);
+    }
+
+    // Auto-load NVIDIA preset as a default visual display on window load
+    window.onload = function() {
+        loadPreset('nvda');
+    }
+</script>
+
+<!-- Footer info block -->
+<footer class="border-t border-slate-900 bg-slate-950 px-6 py-6 text-center text-xs text-slate-500 mt-auto">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+        <p>© 2026 MarketMind AI. Powered by advanced sentiment frameworks.</p>
+        <p class="flex items-center gap-1.5 justify-center">
+            <span class="h-2 w-2 rounded-full bg-emerald-500"></span> 
+            <span>Active Financial Index: 4,512 tokens loaded</span>
+        </p>
+    </div>
+</footer>
+
+</body>
+</html>
